@@ -20,7 +20,7 @@ import { campaignScreen } from './screens/campaign.js';
 import { bookScreen } from './screens/book.js';
 
 const SETTINGS_KEY = 'istari.settings';
-const DEFAULT_SETTINGS = { sound: true, music: true, volume: 1, haptics: true, speed: 1, autoPass: true };
+const DEFAULT_SETTINGS = { sound: true, music: true, volume: 1, haptics: true, speed: 1, autoPass: true, hand: 'right' };
 
 const SCREENS = {
   title: titleScreen,
@@ -57,6 +57,9 @@ function createApp(root) {
   setSoundEnabled(settings.sound);
   setMusicEnabled(settings.music);
   setVolume(settings.volume);
+  // Which hand holds the phone: the battle's main button goes on that side (a CSS rule on the root, app.css).
+  const applyHand = () => { document.documentElement.dataset.hand = settings.hand === 'left' ? 'left' : 'right'; };
+  applyHand();
 
   const stage = h('div.stage');
   root.append(stage);
@@ -80,6 +83,7 @@ function createApp(root) {
       storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       setSoundEnabled(settings.sound);
       setMusicEnabled(settings.music);
+      applyHand();
     },
     /** The theme (app/audio.js), when music is on. */
     theme: playTheme,

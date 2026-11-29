@@ -174,7 +174,7 @@ export function createOverlays(app) {
     sheet({ title: 'Credits', body, options: [], cancel: 'Close' });
   }
 
-  /** Sound, volume, haptics, speed and auto-pass; help and credits; plus `extra` buttons (e.g. concede). */
+  /** Sound, volume, haptics, speed, main button side and auto-pass; help and credits; plus `extra` buttons (e.g. concede). */
   function settings({ extra = [] } = {}) {
     const s = app.settings;
     // A switch: its position is the setting's state, not what tapping it would do.
@@ -191,6 +191,20 @@ export function createOverlays(app) {
           },
         }, h('span.switch-knob')));
     };
+    // A choice of a few values: the pressed button is the setting's value.
+    const choiceRow = (label, key, choices, note = null) => h('div.setting',
+      h('span.setting-label', label, note ? h('small', note) : null),
+      h('div.seg', { role: 'group', 'aria-label': label }, choices.map(([text, value]) => h('button.btn.small', {
+        class: s[key] === value ? 'primary' : '',
+        'aria-pressed': String(s[key] === value),
+        onclick: (event) => {
+          app.updateSettings({ [key]: value });
+          for (const b of event.currentTarget.parentElement.children) {
+            b.classList.toggle('primary', b === event.currentTarget);
+            b.setAttribute('aria-pressed', String(b === event.currentTarget));
+          }
+        },
+      }, text))));
     show(h('div.sheet.settings',
       h('h3', 'Settings'),
       switchRow('Sound', 'sound', 'Cards, blows and buttons.'),
@@ -204,17 +218,8 @@ export function createOverlays(app) {
         onchange: () => app.sound('select'),
       })),
       navigator.vibrate ? switchRow('Vibration', 'haptics') : null,
-      h('div.setting', h('span.setting-label', 'Animation speed'), h('div.seg', { role: 'group', 'aria-label': 'Animation speed' }, [['Normal', 1], ['Fast', 0.6], ['Turbo', 0.35]].map(([label, value]) => h('button.btn.small', {
-        class: s.speed === value ? 'primary' : '',
-        'aria-pressed': String(s.speed === value),
-        onclick: (event) => {
-          app.updateSettings({ speed: value });
-          for (const b of event.currentTarget.parentElement.children) {
-            b.classList.toggle('primary', b === event.currentTarget);
-            b.setAttribute('aria-pressed', String(b === event.currentTarget));
-          }
-        },
-      }, label)))),
+      choiceRow('Animation speed', 'speed', [['Normal', 1], ['Fast', 0.6], ['Turbo', 0.35]]),
+      choiceRow('Main button', 'hand', [['Left', 'left'], ['Right', 'right']], 'On the side of the thumb you play with.'),
       switchRow('Auto-pass priority', 'autoPass', 'Off is full control: you stop at every step.'),
       extra.map((e) => h('button.btn', { class: e.danger ? 'danger' : '', onclick: () => { close(); e.onPick(); } }, e.label)),
       h('div.row.settings-links',
